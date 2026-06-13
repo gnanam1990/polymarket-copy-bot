@@ -6,6 +6,8 @@ Accepts:
     - scottilicious
     - 0x000d257d2dc7616feaef4ae0f14600fdf50a758e
 """
+from urllib.parse import quote
+
 import requests
 import logging
 
@@ -30,11 +32,12 @@ def resolve(input_str: str) -> dict:
 
     is_address = inp.startswith("0x") and len(inp) == 42
 
-    # Call Polymarket profiles API
+    # Call Polymarket profiles API — URL-encode user input so special
+    # characters (& # ? space …) cannot break out of the query parameter.
     if is_address:
-        url = f"https://data-api.polymarket.com/profiles?address={inp.lower()}"
+        url = f"https://data-api.polymarket.com/profiles?address={quote(inp.lower(), safe='')}"
     else:
-        url = f"https://data-api.polymarket.com/profiles?username={inp}"
+        url = f"https://data-api.polymarket.com/profiles?username={quote(inp, safe='')}"
 
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15)

@@ -17,6 +17,11 @@ from positions import Positions
 
 log = logging.getLogger(__name__)
 
+# Persist balance alongside positions.json (script-relative, not CWD-relative)
+# so balance and position state never desync when the bot is launched from a
+# different working directory.
+BALANCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.txt")
+
 
 class Copier:
     """Filters trade signals and executes copies."""
@@ -33,9 +38,9 @@ class Copier:
         self._running = False
 
         # Load balance from existing positions
-        if os.path.exists("data/balance.txt"):
+        if os.path.exists(BALANCE_FILE):
             try:
-                with open("data/balance.txt", "r") as f:
+                with open(BALANCE_FILE, "r") as f:
                     self._balance = float(f.read().strip())
             except (IOError, ValueError) as e:
                 log.warning(f"Failed to load balance: {e}")
@@ -50,8 +55,8 @@ class Copier:
         return self.config["mode"].get("paper", True)
 
     def _save_balance(self):
-        os.makedirs("data", exist_ok=True)
-        with open("data/balance.txt", "w") as f:
+        os.makedirs(os.path.dirname(BALANCE_FILE), exist_ok=True)
+        with open(BALANCE_FILE, "w") as f:
             f.write(f"{self._balance:.2f}")
 
     def _log_event(self, event_type: str, message: str):
